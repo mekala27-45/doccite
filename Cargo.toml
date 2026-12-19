@@ -1,0 +1,14 @@
+[package]
+name = "doccite"
+version = "0.1.0"
+edition = "2021"
+description = "Chat with long documents where every claim traces to a page and character span, with calibrated refusal when evidence is weak."
+license = "MIT"
+readme = "README.md"
+
+# No external crates on purpose: the whole pipeline, including the
+# FlateDecode inflater for portable document format streams, is built on
+# the standard library so builds are reproducible offline.
+
+[profile.release]
+opt-level = 3

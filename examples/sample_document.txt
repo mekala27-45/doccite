@@ -1,0 +1,20 @@
+--- PAGE 1 ---
+Facility Operations Handbook. This handbook covers cooling, power, and monitoring for the north data hall. Operators review the handbook each quarter and record changes in the operations log.
+
+The chilled water supply temperature for the cooling coils is maintained at 7 degrees Celsius. Variable speed pumps circulate chilled water through the primary loop. A differential pressure sensor across the primary loop controls pump speed.
+
+--- PAGE 2 ---
+Computer room air handler units supply air to the data halls at 18 degrees Celsius. Relative humidity in the data halls is maintained between 40 and 55 percent. Hot aisle containment panels separate exhaust air from supply air. Leak detection sensors under the raised floor trigger an alarm within 30 seconds of sensing water.
+
+--- PAGE 3 ---
+The uninterruptible power supply batteries provide 12 minutes of runtime at full load. Diesel generators start automatically and accept the building load within 45 seconds. Generator fuel tanks hold enough diesel for 72 hours of continuous operation.
+
+--- PAGE 4 ---
+The table lists warning and critical thresholds for hall conditions.
+
+Metric | Warning | Critical
+Supply air temperature | 24 C | 27 C
+Relative humidity | 60 percent | 70 percent
+Chilled water supply | 9 C | 11 C
+
+Power usage effectiveness is measured monthly against a target of 1.35. Operators escalate to the duty manager when any critical threshold is crossed.
