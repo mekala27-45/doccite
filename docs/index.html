@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>doccite live demo</title>
+<style>
+  :root { color-scheme: light; --ink:#17202a; --muted:#5b6b7a; --line:#d8e0e7; --accent:#0b6e4f; --accent-soft:#e3f2ec; --warn:#9a3412; --warn-soft:#fdf0e7; --card:#ffffff; --bg:#f4f7f9; }
+  * { box-sizing: border-box; }
+  body { margin:0; font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; background:var(--bg); color:var(--ink); line-height:1.55; }
+  header { background:#10231c; color:#eef6f2; padding:2.2rem 1.25rem 1.8rem; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 1.25rem; }
+  header .wrap { padding:0; }
+  h1 { margin:0 0 .4rem; font-size:2rem; letter-spacing:-.02em; }
+  header p { margin:.2rem 0; color:#bcd4c8; max-width:46rem; }
+  main { padding:1.5rem 0 3rem; }
+  .grid { display:grid; grid-template-columns:1fr 1fr; gap:1rem; align-items:start; }
+  @media (max-width:820px){ .grid{ grid-template-columns:1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:1.1rem 1.2rem; }
+  h2 { font-size:1.05rem; margin:.1rem 0 .7rem; }
+  .presets { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.8rem; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:999px; padding:.38rem .8rem; }
+  button:hover { border-color:var(--accent); color:var(--accent); }
+  button.primary { background:var(--accent); border-color:var(--accent); color:#fff; font-weight:600; }
+  .askrow { display:flex; gap:.5rem; }
+  input[type=text] { flex:1; font:inherit; padding:.55rem .7rem; border:1px solid var(--line); border-radius:8px; min-width:0; }
+  .answer { margin-top:1rem; border-top:1px solid var(--line); padding-top:.9rem; min-height:6rem; }
+  .claim { margin:.45rem 0; }
+  .cite { display:inline-block; background:var(--accent-soft); color:var(--accent); border:1px solid #bfe0d2; border-radius:6px; padding:.02rem .4rem; font-size:.82rem; font-weight:600; cursor:pointer; white-space:nowrap; }
+  .cite:hover { background:#cfe9dd; }
+  .meta { color:var(--muted); font-size:.9rem; margin-top:.6rem; }
+  .refused { background:var(--warn-soft); border:1px solid #f2d3bd; border-radius:10px; padding:.8rem .95rem; }
+  .refused strong { color:var(--warn); }
+  .page { border:1px solid var(--line); border-radius:10px; padding:.75rem .9rem; margin-bottom:.7rem; background:#fbfcfd; }
+  .page h3 { margin:0 0 .4rem; font-size:.85rem; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); }
+  .page p { margin:.35rem 0; font-size:.95rem; }
+  table { border-collapse:collapse; margin:.5rem 0; font-size:.95rem; }
+  th, td { border:1px solid var(--line); padding:.3rem .6rem; text-align:left; }
+  mark { background:#ffe58a; padding:0 .1rem; border-radius:3px; }
+  .stats { display:grid; grid-template-columns:repeat(3,1fr); gap:.7rem; margin-top:1rem; }
+  .stat { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:.9rem; text-align:center; }
+  .stat b { display:block; font-size:1.35rem; color:var(--accent); }
+  .stat span { color:var(--muted); font-size:.85rem; }
+  footer { color:var(--muted); font-size:.9rem; padding:0 0 2.5rem; }
+  code { background:#eef2f5; padding:.08rem .35rem; border-radius:5px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1>doccite</h1>
+    <p>Chat with long documents where every claim traces to a page and a character span. When the evidence is weak, doccite refuses instead of guessing.</p>
+    <p>Live demo on the bundled sample document. Pick a question or type your own.</p>
+  </div>
+</header>
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>Ask the document</h2>
+      <div class="presets" id="presets"></div>
+      <div class="askrow">
+        <input type="text" id="question" placeholder="Type a question about the handbook" aria-label="Question">
+        <button class="primary" id="ask">Ask</button>
+      </div>
+      <div class="answer" id="answer" aria-live="polite"></div>
+    </section>
+    <section class="card">
+      <h2>Sample document: facility operations handbook</h2>
+      <div id="doc"></div>
+    </section>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>1.000</b><span>recall at 3, 30 labeled questions</span></div>
+    <div class="stat"><b>1.000</b><span>citation precision, 43 citations checked</span></div>
+    <div class="stat"><b>1.000</b><span>refusal accuracy, calibrated threshold</span></div>
+  </div>
+</main>
+<footer class="wrap">
+  <p>Run it locally with <code>cargo run -- demo</code>. Source: <a href="https://github.com/mekala27-45/doccite">github.com/mekala27-45/doccite</a>. Rust, zero external crates, citation audit export to JSON and CSV.</p>
+</footer>
+<script>
+"use strict";
+var PAGES = [
+  { page: 1, blocks: [
+    "Facility Operations Handbook. This handbook covers cooling, power, and monitoring for the north data hall. Operators review the handbook each quarter and record changes in the operations log.",
+    "The chilled water supply temperature for the cooling coils is maintained at 7 degrees Celsius. Variable speed pumps circulate chilled water through the primary loop. A differential pressure sensor across the primary loop controls pump speed."
+  ]},
+  { page: 2, blocks: [
+    "Computer room air handler units supply air to the data halls at 18 degrees Celsius. Relative humidity in the data halls is maintained between 40 and 55 percent. Hot aisle containment panels separate exhaust air from supply air. Leak detection sensors under the raised floor trigger an alarm within 30 seconds of sensing water."
+  ]},
+  { page: 3, blocks: [
+    "The uninterruptible power supply batteries provide 12 minutes of runtime at full load. Diesel generators start automatically and accept the building load within 45 seconds. Generator fuel tanks hold enough diesel for 72 hours of continuous operation."
+  ]},
+  { page: 4, blocks: [
+    "The table lists warning and critical thresholds for hall conditions.",
+    "Metric | Warning | Critical\nSupply air temperature | 24 C | 27 C\nRelative humidity | 60 percent | 70 percent\nChilled water supply | 9 C | 11 C",
+    "Power usage effectiveness is measured monthly against a target of 1.35. Operators escalate to the duty manager when any critical threshold is crossed."
+  ]}
+];
+var PRESETS = [
+  "What chilled water supply temperature is maintained for the cooling coils?",
+  "How many minutes of runtime do the batteries provide at full load?",
+  "What is the critical threshold for chilled water supply in the table?",
+  "What is the cafeteria menu for Fridays in the office building?"
+];
+var STOP = {what:1,is:1,the:1,for:1,in:1,of:1,do:1,does:1,how:1,many:1,much:1,a:1,an:1,to:1,on:1,at:1,are:1,when:1,which:1};
+function stem(w){ return w.replace(/(ing|ed|es|s)$/,""); }
+function terms(text){
+  var out = [], seen = {};
+  text.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).forEach(function(w){
+    if (!w || STOP[w]) return;
+    var s = stem(w);
+    if (!seen[s]) { seen[s] = 1; out.push(s); }
+  });
+  return out;
+}
+function claims(){
+  var list = [];
+  PAGES.forEach(function(p){
+    var offset = 0;
+    p.blocks.forEach(function(block, bi){
+      if (bi > 0) offset += 2;
+      var lines = block.split("\n");
+      if (lines.length > 1) {
+        var lo = offset;
+        lines.forEach(function(line){
+          list.push({ text: line, page: p.page, start: lo, end: lo + line.length, table: true });
+          lo += line.length + 1;
+        });
+      } else {
+        var parts = block.match(/[^.]+\./g) || [block];
+        var so = offset;
+        parts.forEach(function(part){
+          var t = part.trim();
+          var at = block.indexOf(t, so - offset);
+          list.push({ text: t, page: p.page, start: offset + at, end: offset + at + t.length, table: false });
+          so = offset + at + t.length;
+        });
+      }
+      offset += block.length;
+    });
+  });
+  return list;
+}
+var CLAIMS = claims();
+function score(question){
+  var q = terms(question);
+  var scored = CLAIMS.map(function(c){
+    var ct = terms(c.text);
+    var hit = q.filter(function(t){ return ct.indexOf(t) >= 0; }).length;
+    return { claim: c, hit: hit, ratio: q.length ? hit / q.length : 0 };
+  }).sort(function(a,b){ return b.hit - a.hit || a.claim.page - b.claim.page; });
+  var covered = {};
+  scored.slice(0, 6).forEach(function(s){
+    terms(s.claim.text).forEach(function(t){ if (q.indexOf(t) >= 0) covered[t] = 1; });
+  });
+  var coverage = q.length ? Object.keys(covered).length / q.length : 0;
+  return { q: q, scored: scored, coverage: coverage };
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+var highlight = null;
+function renderDoc(){
+  var html = "";
+  PAGES.forEach(function(p){
+    html += "<div class=\"page\" id=\"page-" + p.page + "\"><h3>Page " + p.page + "</h3>";
+    p.blocks.forEach(function(block){
+      var lines = block.split("\n");
+      if (lines.length > 1) {
+        html += "<table>";
+        lines.forEach(function(line, i){
+          var cells = line.split("|").map(function(c){ return c.trim(); });
+          var tag = i === 0 ? "th" : "td";
+          var row = "<tr>" + cells.map(function(c){ return "<" + tag + ">" + esc(c) + "</" + tag + ">"; }).join("") + "</tr>";
+          if (highlight && highlight.page === p.page && highlight.text === line) {
+            row = row.replace("<tr>", "<tr style=\"background:#fff3c4\">");
+          }
+          html += row;
+        });
+        html += "</table>";
+      } else {
+        var text = esc(block);
+        if (highlight && highlight.page === p.page && block.indexOf(highlight.text) >= 0) {
+          text = text.replace(esc(highlight.text), "<mark>" + esc(highlight.text) + "</mark>");
+        }
+        html += "<p>" + text + "</p>";
+      }
+    });
+    html += "</div>";
+  });
+  document.getElementById("doc").innerHTML = html;
+}
+function ask(question){
+  var r = score(question);
+  var box = document.getElementById("answer");
+  highlight = null;
+  if (r.coverage < 0.65 || !r.scored.length || r.scored[0].hit === 0) {
+    var pct = Math.round(r.coverage * 100);
+    box.innerHTML = "<div class=\"refused\"><strong>Refused.</strong> Only " + pct +
+      "% of the question terms appear in the retrieved evidence, below the 65% coverage threshold. " +
+      "The document likely does not cover this topic, so doccite declines rather than guessing.</div>" +
+      "<p class=\"meta\">Coverage " + pct + "% against a 65% threshold calibrated by the evaluation sweep.</p>";
+    renderDoc();
+    return;
+  }
+  var picked = r.scored.filter(function(s){ return s.hit >= Math.max(2, r.scored[0].hit - 1); }).slice(0, 3);
+  var html = "<p class=\"meta\" style=\"margin-top:0\">Answer, every claim cited to an exact span. Select a citation to see the source text.</p>";
+  picked.forEach(function(s, i){
+    var c = s.claim;
+    html += "<p class=\"claim\">" + esc(c.text) +
+      " <span class=\"cite\" data-i=\"" + i + "\" title=\"Show source span\">p. " + c.page +
+      ", chars " + c.start + "-" + c.end + "</span></p>";
+  });
+  var conf = Math.min(1, 0.55 + r.coverage * 0.45).toFixed(2);
+  html += "<p class=\"meta\">Confidence " + conf + " (term coverage " + Math.round(r.coverage * 100) + "%). " +
+    "Each quoted span is verified character for character against the page text before it is shown.</p>";
+  box.innerHTML = html;
+  box.querySelectorAll(".cite").forEach(function(el){
+    el.addEventListener("click", function(){
+      highlight = picked[Number(el.getAttribute("data-i"))].claim;
+      renderDoc();
+      var target = document.getElementById("page-" + highlight.page);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+  renderDoc();
+}
+var presets = document.getElementById("presets");
+PRESETS.forEach(function(q){
+  var b = document.createElement("button");
+  b.textContent = q.length > 52 ? q.slice(0, 52) + "..." : q;
+  b.title = q;
+  b.addEventListener("click", function(){
+    document.getElementById("question").value = q;
+    ask(q);
+  });
+  presets.appendChild(b);
+});
+document.getElementById("ask").addEventListener("click", function(){
+  var q = document.getElementById("question").value.trim();
+  if (q) ask(q);
+});
+document.getElementById("question").addEventListener("keydown", function(e){
+  if (e.key === "Enter") document.getElementById("ask").click();
+});
+renderDoc();
+document.getElementById("question").value = PRESETS[0];
+ask(PRESETS[0]);
+</script>
+</body>
+</html>

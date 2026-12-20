@@ -4,6 +4,8 @@ Chat with long documents where every claim traces to a page and a
 character span, and the system refuses when the evidence is weak instead
 of guessing.
 
+Live demo: https://mekala27-45.github.io/doccite/
+
 ## Problem
 
 Analysts and engineers ask questions of long documents: operations
