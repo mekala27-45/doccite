@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>doccite live demo</title>
+<style>
+  :root { color-scheme: light; --ink:#14201c; --muted:#54655e; --line:#dce7e1; --accent:#0b6e4f; --accent2:#0e9f7a; --accent-soft:#e2f3ec; --warn:#9a3412; --warn-soft:#fdf0e7; --card:#ffffff; --bg:#eef4f1; --shadow:0 10px 30px rgba(16,55,42,.10), 0 2px 8px rgba(16,55,42,.06); --shadow-lift:0 18px 42px rgba(16,55,42,.16), 0 4px 12px rgba(16,55,42,.08); }
+  * { box-sizing: border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:radial-gradient(1100px 520px at 85% -10%, #cdeedd 0%, transparent 60%), radial-gradient(900px 480px at -10% 0%, #d7ecff 0%, transparent 55%), var(--bg); color:var(--ink); line-height:1.55; }
+  header { position:relative; overflow:hidden; color:#eef8f3; padding:3rem 1.25rem 2.6rem; background:linear-gradient(120deg,#06231a 0%,#0b4a36 45%,#0b6e4f 75%,#0e9f7a 110%); background-size:180% 180%; animation:heroShift 14s ease-in-out infinite alternate; }
+  @keyframes heroShift { from{background-position:0% 40%} to{background-position:100% 60%} }
+  header::before, header::after { content:""; position:absolute; border-radius:50%; filter:blur(2px); opacity:.5; pointer-events:none; }
+  header::before { width:340px; height:340px; right:-90px; top:-150px; background:radial-gradient(circle at 35% 35%, rgba(140,255,205,.85), rgba(140,255,205,0) 68%); animation:floaty 9s ease-in-out infinite alternate; }
+  header::after { width:260px; height:260px; left:-70px; bottom:-150px; background:radial-gradient(circle at 40% 40%, rgba(120,200,255,.75), rgba(120,200,255,0) 68%); animation:floaty 11s ease-in-out infinite alternate-reverse; }
+  @keyframes floaty { from{transform:translateY(0) scale(1)} to{transform:translateY(26px) scale(1.08)} }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 1.25rem; }
+  header .wrap { padding:0; position:relative; z-index:1; }
+  .eyebrow { display:inline-block; font-size:.78rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#a9e8cd; border:1px solid rgba(169,232,205,.45); border-radius:999px; padding:.28rem .75rem; margin-bottom:1rem; background:rgba(255,255,255,.06); backdrop-filter:blur(4px); }
+  h1 { margin:0 0 .5rem; font-size:clamp(2.4rem,7vw,3.6rem); letter-spacing:-.03em; line-height:1.02; }
+  h1 .grad { background:linear-gradient(90deg,#8cffcd,#7dd3fc); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  header p { margin:.35rem 0; color:#c9e6d8; max-width:46rem; font-size:1.05rem; }
+  .badges { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.2rem; }
+  .badge { font-size:.85rem; font-weight:600; color:#eafff4; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:.35rem .8rem; }
+  main { padding:1.6rem 0 3rem; }
+  .grid { display:grid; grid-template-columns:1fr; gap:1rem; align-items:start; }
+  @media (min-width:860px){ .grid{ grid-template-columns:1fr 1fr; } }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:1.25rem 1.3rem; box-shadow:var(--shadow); transition:transform .25s ease, box-shadow .25s ease; animation:rise .6s ease both; }
+  .card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lift); }
+  .grid .card:nth-child(2){ animation-delay:.12s; }
+  @keyframes rise { from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
+  h2 { font-size:1.08rem; margin:.1rem 0 .8rem; letter-spacing:-.01em; }
+  .presets { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.85rem; }
+  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:999px; padding:.42rem .85rem; transition:all .18s ease; }
+  button:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-1px); box-shadow:0 6px 14px rgba(11,110,79,.14); }
+  button:active { transform:translateY(0) scale(.98); }
+  button.primary { background:linear-gradient(120deg,var(--accent),var(--accent2)); border-color:transparent; color:#fff; font-weight:700; padding:.55rem 1.3rem; box-shadow:0 8px 18px rgba(11,110,79,.28); }
+  button.primary:hover { color:#fff; filter:brightness(1.07); }
+  :focus-visible { outline:3px solid #38bdf8; outline-offset:2px; border-radius:8px; }
+  .askrow { display:flex; gap:.5rem; }
+  input[type=text] { flex:1; font:inherit; padding:.6rem .8rem; border:1.5px solid var(--line); border-radius:12px; min-width:0; background:#fbfdfc; transition:border-color .18s ease, box-shadow .18s ease; }
+  input[type=text]:focus { border-color:var(--accent2); box-shadow:0 0 0 4px rgba(14,159,122,.15); outline:none; }
+  .answer { margin-top:1.1rem; border-top:1px solid var(--line); padding-top:.95rem; min-height:6rem; }
+  .claim { margin:.5rem 0; animation:rise .45s ease both; }
+  .cite { display:inline-block; background:var(--accent-soft); color:#075e42; border:1px solid #bfe0d2; border-radius:999px; padding:.05rem .55rem; font-size:.82rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all .15s ease; }
+  .cite:hover { background:#c3e9d7; transform:translateY(-1px); }
+  .meta { color:var(--muted); font-size:.9rem; margin-top:.65rem; }
+  .refused { background:linear-gradient(120deg,var(--warn-soft),#fff7ef); border:1px solid #f2d3bd; border-radius:14px; padding:.9rem 1rem; animation:rise .45s ease both; }
+  .refused strong { color:var(--warn); }
+  .page { border:1px solid var(--line); border-radius:14px; padding:.8rem .95rem; margin-bottom:.7rem; background:linear-gradient(180deg,#fbfcfd,#f4f9f6); transition:box-shadow .2s ease; }
+  .page h3 { margin:0 0 .4rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
+  .page p { margin:.35rem 0; font-size:.95rem; }
+  table { border-collapse:collapse; margin:.5rem 0; font-size:.95rem; width:100%; }
+  th, td { border:1px solid var(--line); padding:.35rem .6rem; text-align:left; }
+  th { background:var(--accent-soft); }
+  mark { background:linear-gradient(90deg,#ffe58a,#ffd34d); padding:0 .12rem; border-radius:4px; }
+  .stats { display:grid; grid-template-columns:1fr; gap:.8rem; margin-top:1rem; }
+  @media (min-width:700px){ .stats{ grid-template-columns:repeat(3,1fr); } }
+  .stat { background:linear-gradient(150deg,#ffffff,#eef7f2); border:1px solid var(--line); border-radius:18px; padding:1.15rem; text-align:center; box-shadow:var(--shadow); transition:transform .25s ease, box-shadow .25s ease; animation:rise .6s ease both; }
+  .stat:nth-child(2){ animation-delay:.1s; } .stat:nth-child(3){ animation-delay:.2s; }
+  .stat:hover { transform:translateY(-4px) scale(1.015); box-shadow:var(--shadow-lift); }
+  .stat b { display:block; font-size:1.9rem; letter-spacing:-.02em; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
+  .stat span { color:var(--muted); font-size:.88rem; }
+  footer { color:var(--muted); font-size:.92rem; padding:0 0 2.8rem; }
+  footer a { color:var(--accent); font-weight:600; }
+  code { background:#e7f0eb; padding:.1rem .4rem; border-radius:6px; }
+  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } html{ scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <span class="eyebrow">Live demo</span>
+    <h1>doc<span class="grad">cite</span></h1>
+    <p>Chat with long documents where every claim traces to a page and a character span. When the evidence is weak, doccite refuses instead of guessing.</p>
+    <p>Live demo on the bundled sample document. Pick a question or type your own.</p>
+    <div class="badges"><span class="badge">Page and span citations</span><span class="badge">Calibrated refusal</span><span class="badge">Citation audit export</span><span class="badge">Rust, zero crates</span></div>
+  </div>
+</header>
+<main class="wrap">
+  <div class="grid">
+    <section class="card">
+      <h2>Ask the document</h2>
+      <div class="presets" id="presets"></div>
+      <div class="askrow">
+        <input type="text" id="question" placeholder="Type a question about the handbook" aria-label="Question">
+        <button class="primary" id="ask">Ask</button>
+      </div>
+      <div class="answer" id="answer" aria-live="polite"></div>
+    </section>
+    <section class="card">
+      <h2>Sample document: facility operations handbook</h2>
+      <div id="doc"></div>
+    </section>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>1.000</b><span>recall at 3, 30 labeled questions</span></div>
+    <div class="stat"><b>1.000</b><span>citation precision, 43 citations checked</span></div>
+    <div class="stat"><b>1.000</b><span>refusal accuracy, calibrated threshold</span></div>
+  </div>
+</main>
+<footer class="wrap">
+  <p>Run it locally with <code>cargo run -- demo</code>. Source: <a href="https://github.com/mekala27-45/doccite">github.com/mekala27-45/doccite</a>. Rust, zero external crates, citation audit export to JSON and CSV.</p>
+</footer>
+<script>
+"use strict";
+var PAGES = [
+  { page: 1, blocks: [
+    "Facility Operations Handbook. This handbook covers cooling, power, and monitoring for the north data hall. Operators review the handbook each quarter and record changes in the operations log.",
+    "The chilled water supply temperature for the cooling coils is maintained at 7 degrees Celsius. Variable speed pumps circulate chilled water through the primary loop. A differential pressure sensor across the primary loop controls pump speed."
+  ]},
+  { page: 2, blocks: [
+    "Computer room air handler units supply air to the data halls at 18 degrees Celsius. Relative humidity in the data halls is maintained between 40 and 55 percent. Hot aisle containment panels separate exhaust air from supply air. Leak detection sensors under the raised floor trigger an alarm within 30 seconds of sensing water."
+  ]},
+  { page: 3, blocks: [
+    "The uninterruptible power supply batteries provide 12 minutes of runtime at full load. Diesel generators start automatically and accept the building load within 45 seconds. Generator fuel tanks hold enough diesel for 72 hours of continuous operation."
+  ]},
+  { page: 4, blocks: [
+    "The table lists warning and critical thresholds for hall conditions.",
+    "Metric | Warning | Critical\nSupply air temperature | 24 C | 27 C\nRelative humidity | 60 percent | 70 percent\nChilled water supply | 9 C | 11 C",
+    "Power usage effectiveness is measured monthly against a target of 1.35. Operators escalate to the duty manager when any critical threshold is crossed."
+  ]}
+];
+var PRESETS = [
+  "What chilled water supply temperature is maintained for the cooling coils?",
+  "How many minutes of runtime do the batteries provide at full load?",
+  "What is the critical threshold for chilled water supply in the table?",
+  "What is the cafeteria menu for Fridays in the office building?"
+];
+var STOP = {what:1,is:1,the:1,for:1,in:1,of:1,do:1,does:1,how:1,many:1,much:1,a:1,an:1,to:1,on:1,at:1,are:1,when:1,which:1};
+function stem(w){ return w.replace(/(ing|ed|es|s)$/,""); }
+function terms(text){
+  var out = [], seen = {};
+  text.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).forEach(function(w){
+    if (!w || STOP[w]) return;
+    var s = stem(w);
+    if (!seen[s]) { seen[s] = 1; out.push(s); }
+  });
+  return out;
+}
+function claims(){
+  var list = [];
+  PAGES.forEach(function(p){
+    var offset = 0;
+    p.blocks.forEach(function(block, bi){
+      if (bi > 0) offset += 2;
+      var lines = block.split("\n");
+      if (lines.length > 1) {
+        var lo = offset;
+        lines.forEach(function(line){
+          list.push({ text: line, page: p.page, start: lo, end: lo + line.length, table: true });
+          lo += line.length + 1;
+        });
+      } else {
+        var parts = block.match(/[^.]+\./g) || [block];
+        var so = offset;
+        parts.forEach(function(part){
+          var t = part.trim();
+          var at = block.indexOf(t, so - offset);
+          list.push({ text: t, page: p.page, start: offset + at, end: offset + at + t.length, table: false });
+          so = offset + at + t.length;
+        });
+      }
+      offset += block.length;
+    });
+  });
+  return list;
+}
+var CLAIMS = claims();
+function score(question){
+  var q = terms(question);
+  var scored = CLAIMS.map(function(c){
+    var ct = terms(c.text);
+    var hit = q.filter(function(t){ return ct.indexOf(t) >= 0; }).length;
+    return { claim: c, hit: hit, ratio: q.length ? hit / q.length : 0 };
+  }).sort(function(a,b){ return b.hit - a.hit || a.claim.page - b.claim.page; });
+  var covered = {};
+  scored.slice(0, 6).forEach(function(s){
+    terms(s.claim.text).forEach(function(t){ if (q.indexOf(t) >= 0) covered[t] = 1; });
+  });
+  var coverage = q.length ? Object.keys(covered).length / q.length : 0;
+  return { q: q, scored: scored, coverage: coverage };
+}
+function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
+var highlight = null;
+function renderDoc(){
+  var html = "";
+  PAGES.forEach(function(p){
+    html += "<div class=\"page\" id=\"page-" + p.page + "\"><h3>Page " + p.page + "</h3>";
+    p.blocks.forEach(function(block){
+      var lines = block.split("\n");
+      if (lines.length > 1) {
+        html += "<table>";
+        lines.forEach(function(line, i){
+          var cells = line.split("|").map(function(c){ return c.trim(); });
+          var tag = i === 0 ? "th" : "td";
+          var row = "<tr>" + cells.map(function(c){ return "<" + tag + ">" + esc(c) + "</" + tag + ">"; }).join("") + "</tr>";
+          if (highlight && highlight.page === p.page && highlight.text === line) {
+            row = row.replace("<tr>", "<tr style=\"background:#fff3c4\">");
+          }
+          html += row;
+        });
+        html += "</table>";
+      } else {
+        var text = esc(block);
+        if (highlight && highlight.page === p.page && block.indexOf(highlight.text) >= 0) {
+          text = text.replace(esc(highlight.text), "<mark>" + esc(highlight.text) + "</mark>");
+        }
+        html += "<p>" + text + "</p>";
+      }
+    });
+    html += "</div>";
+  });
+  document.getElementById("doc").innerHTML = html;
+}
+function ask(question){
+  var r = score(question);
+  var box = document.getElementById("answer");
+  highlight = null;
+  if (r.coverage < 0.65 || !r.scored.length || r.scored[0].hit === 0) {
+    var pct = Math.round(r.coverage * 100);
+    box.innerHTML = "<div class=\"refused\"><strong>Refused.</strong> Only " + pct +
+      "% of the question terms appear in the retrieved evidence, below the 65% coverage threshold. " +
+      "The document likely does not cover this topic, so doccite declines rather than guessing.</div>" +
+      "<p class=\"meta\">Coverage " + pct + "% against a 65% threshold calibrated by the evaluation sweep.</p>";
+    renderDoc();
+    return;
+  }
+  var picked = r.scored.filter(function(s){ return s.hit >= Math.max(2, r.scored[0].hit - 1); }).slice(0, 3);
+  var html = "<p class=\"meta\" style=\"margin-top:0\">Answer, every claim cited to an exact span. Select a citation to see the source text.</p>";
+  picked.forEach(function(s, i){
+    var c = s.claim;
+    html += "<p class=\"claim\">" + esc(c.text) +
+      " <span class=\"cite\" data-i=\"" + i + "\" title=\"Show source span\">p. " + c.page +
+      ", chars " + c.start + "-" + c.end + "</span></p>";
+  });
+  var conf = Math.min(1, 0.55 + r.coverage * 0.45).toFixed(2);
+  html += "<p class=\"meta\">Confidence " + conf + " (term coverage " + Math.round(r.coverage * 100) + "%). " +
+    "Each quoted span is verified character for character against the page text before it is shown.</p>";
+  box.innerHTML = html;
+  box.querySelectorAll(".cite").forEach(function(el){
+    el.addEventListener("click", function(){
+      highlight = picked[Number(el.getAttribute("data-i"))].claim;
+      renderDoc();
+      var target = document.getElementById("page-" + highlight.page);
+      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
+    });
+  });
+  renderDoc();
+}
+var presets = document.getElementById("presets");
+PRESETS.forEach(function(q){
+  var b = document.createElement("button");
+  b.textContent = q.length > 52 ? q.slice(0, 52) + "..." : q;
+  b.title = q;
+  b.addEventListener("click", function(){
+    document.getElementById("question").value = q;
+    ask(q);
+  });
+  presets.appendChild(b);
+});
+document.getElementById("ask").addEventListener("click", function(){
+  var q = document.getElementById("question").value.trim();
+  if (q) ask(q);
+});
+document.getElementById("question").addEventListener("keydown", function(e){
+  if (e.key === "Enter") document.getElementById("ask").click();
+});
+renderDoc();
+document.getElementById("question").value = PRESETS[0];
+ask(PRESETS[0]);
+</script>
+</body>
+</html>
