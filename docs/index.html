@@ -1,275 +1,481 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>doccite live demo</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Doccite · Facility Operations Handbook</title>
+<meta name="description" content="Ask questions of a four-page handbook and inspect every cited character against the source.">
 <style>
-  :root { color-scheme: light; --ink:#14201c; --muted:#54655e; --line:#dce7e1; --accent:#0b6e4f; --accent2:#0e9f7a; --accent-soft:#e2f3ec; --warn:#9a3412; --warn-soft:#fdf0e7; --card:#ffffff; --bg:#eef4f1; --shadow:0 10px 30px rgba(16,55,42,.10), 0 2px 8px rgba(16,55,42,.06); --shadow-lift:0 18px 42px rgba(16,55,42,.16), 0 4px 12px rgba(16,55,42,.08); }
-  * { box-sizing: border-box; }
-  html { scroll-behavior:smooth; }
-  body { margin:0; font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif; background:radial-gradient(1100px 520px at 85% -10%, #cdeedd 0%, transparent 60%), radial-gradient(900px 480px at -10% 0%, #d7ecff 0%, transparent 55%), var(--bg); color:var(--ink); line-height:1.55; }
-  header { position:relative; overflow:hidden; color:#eef8f3; padding:3rem 1.25rem 2.6rem; background:linear-gradient(120deg,#06231a 0%,#0b4a36 45%,#0b6e4f 75%,#0e9f7a 110%); background-size:180% 180%; animation:heroShift 14s ease-in-out infinite alternate; }
-  @keyframes heroShift { from{background-position:0% 40%} to{background-position:100% 60%} }
-  header::before, header::after { content:""; position:absolute; border-radius:50%; filter:blur(2px); opacity:.5; pointer-events:none; }
-  header::before { width:340px; height:340px; right:-90px; top:-150px; background:radial-gradient(circle at 35% 35%, rgba(140,255,205,.85), rgba(140,255,205,0) 68%); animation:floaty 9s ease-in-out infinite alternate; }
-  header::after { width:260px; height:260px; left:-70px; bottom:-150px; background:radial-gradient(circle at 40% 40%, rgba(120,200,255,.75), rgba(120,200,255,0) 68%); animation:floaty 11s ease-in-out infinite alternate-reverse; }
-  @keyframes floaty { from{transform:translateY(0) scale(1)} to{transform:translateY(26px) scale(1.08)} }
-  .wrap { max-width:1080px; margin:0 auto; padding:0 1.25rem; }
-  header .wrap { padding:0; position:relative; z-index:1; }
-  .eyebrow { display:inline-block; font-size:.78rem; font-weight:700; letter-spacing:.14em; text-transform:uppercase; color:#a9e8cd; border:1px solid rgba(169,232,205,.45); border-radius:999px; padding:.28rem .75rem; margin-bottom:1rem; background:rgba(255,255,255,.06); backdrop-filter:blur(4px); }
-  h1 { margin:0 0 .5rem; font-size:clamp(2.4rem,7vw,3.6rem); letter-spacing:-.03em; line-height:1.02; }
-  h1 .grad { background:linear-gradient(90deg,#8cffcd,#7dd3fc); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  header p { margin:.35rem 0; color:#c9e6d8; max-width:46rem; font-size:1.05rem; }
-  .badges { display:flex; flex-wrap:wrap; gap:.5rem; margin-top:1.2rem; }
-  .badge { font-size:.85rem; font-weight:600; color:#eafff4; background:rgba(255,255,255,.10); border:1px solid rgba(255,255,255,.22); border-radius:999px; padding:.35rem .8rem; }
-  main { padding:1.6rem 0 3rem; }
-  .grid { display:grid; grid-template-columns:1fr; gap:1rem; align-items:start; }
-  @media (min-width:860px){ .grid{ grid-template-columns:1fr 1fr; } }
-  .card { background:var(--card); border:1px solid var(--line); border-radius:18px; padding:1.25rem 1.3rem; box-shadow:var(--shadow); transition:transform .25s ease, box-shadow .25s ease; animation:rise .6s ease both; }
-  .card:hover { transform:translateY(-3px); box-shadow:var(--shadow-lift); }
-  .grid .card:nth-child(2){ animation-delay:.12s; }
-  @keyframes rise { from{opacity:0; transform:translateY(14px)} to{opacity:1; transform:translateY(0)} }
-  h2 { font-size:1.08rem; margin:.1rem 0 .8rem; letter-spacing:-.01em; }
-  .presets { display:flex; flex-wrap:wrap; gap:.45rem; margin-bottom:.85rem; }
-  button { font:inherit; cursor:pointer; border:1px solid var(--line); background:#fff; border-radius:999px; padding:.42rem .85rem; transition:all .18s ease; }
-  button:hover { border-color:var(--accent); color:var(--accent); transform:translateY(-1px); box-shadow:0 6px 14px rgba(11,110,79,.14); }
-  button:active { transform:translateY(0) scale(.98); }
-  button.primary { background:linear-gradient(120deg,var(--accent),var(--accent2)); border-color:transparent; color:#fff; font-weight:700; padding:.55rem 1.3rem; box-shadow:0 8px 18px rgba(11,110,79,.28); }
-  button.primary:hover { color:#fff; filter:brightness(1.07); }
-  :focus-visible { outline:3px solid #38bdf8; outline-offset:2px; border-radius:8px; }
-  .askrow { display:flex; gap:.5rem; }
-  input[type=text] { flex:1; font:inherit; padding:.6rem .8rem; border:1.5px solid var(--line); border-radius:12px; min-width:0; background:#fbfdfc; transition:border-color .18s ease, box-shadow .18s ease; }
-  input[type=text]:focus { border-color:var(--accent2); box-shadow:0 0 0 4px rgba(14,159,122,.15); outline:none; }
-  .answer { margin-top:1.1rem; border-top:1px solid var(--line); padding-top:.95rem; min-height:6rem; }
-  .claim { margin:.5rem 0; animation:rise .45s ease both; }
-  .cite { display:inline-block; background:var(--accent-soft); color:#075e42; border:1px solid #bfe0d2; border-radius:999px; padding:.05rem .55rem; font-size:.82rem; font-weight:700; cursor:pointer; white-space:nowrap; transition:all .15s ease; }
-  .cite:hover { background:#c3e9d7; transform:translateY(-1px); }
-  .meta { color:var(--muted); font-size:.9rem; margin-top:.65rem; }
-  .refused { background:linear-gradient(120deg,var(--warn-soft),#fff7ef); border:1px solid #f2d3bd; border-radius:14px; padding:.9rem 1rem; animation:rise .45s ease both; }
-  .refused strong { color:var(--warn); }
-  .page { border:1px solid var(--line); border-radius:14px; padding:.8rem .95rem; margin-bottom:.7rem; background:linear-gradient(180deg,#fbfcfd,#f4f9f6); transition:box-shadow .2s ease; }
-  .page h3 { margin:0 0 .4rem; font-size:.8rem; text-transform:uppercase; letter-spacing:.08em; color:var(--accent); }
-  .page p { margin:.35rem 0; font-size:.95rem; }
-  table { border-collapse:collapse; margin:.5rem 0; font-size:.95rem; width:100%; }
-  th, td { border:1px solid var(--line); padding:.35rem .6rem; text-align:left; }
-  th { background:var(--accent-soft); }
-  mark { background:linear-gradient(90deg,#ffe58a,#ffd34d); padding:0 .12rem; border-radius:4px; }
-  .stats { display:grid; grid-template-columns:1fr; gap:.8rem; margin-top:1rem; }
-  @media (min-width:700px){ .stats{ grid-template-columns:repeat(3,1fr); } }
-  .stat { background:linear-gradient(150deg,#ffffff,#eef7f2); border:1px solid var(--line); border-radius:18px; padding:1.15rem; text-align:center; box-shadow:var(--shadow); transition:transform .25s ease, box-shadow .25s ease; animation:rise .6s ease both; }
-  .stat:nth-child(2){ animation-delay:.1s; } .stat:nth-child(3){ animation-delay:.2s; }
-  .stat:hover { transform:translateY(-4px) scale(1.015); box-shadow:var(--shadow-lift); }
-  .stat b { display:block; font-size:1.9rem; letter-spacing:-.02em; background:linear-gradient(90deg,var(--accent),var(--accent2)); -webkit-background-clip:text; background-clip:text; color:transparent; }
-  .stat span { color:var(--muted); font-size:.88rem; }
-  footer { color:var(--muted); font-size:.92rem; padding:0 0 2.8rem; }
-  footer a { color:var(--accent); font-weight:600; }
-  code { background:#e7f0eb; padding:.1rem .4rem; border-radius:6px; }
-  @media (prefers-reduced-motion: reduce){ *{ animation:none !important; transition:none !important; } html{ scroll-behavior:auto; } }
+:root{--ink:#142e2c;--deep:#103d3b;--green:#00635b;--pale:#e5f2ee;--muted:#546762;--line:#ccd8d4;--lime:#d3f265;--marker:#ffe16a;--mono:ui-monospace,Consolas,monospace}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{margin:0;background:#e6edea;color:var(--ink);font:15px/1.5 system-ui,sans-serif}
+h1,h2,p,figure,pre{margin:0}
+button,textarea{font:inherit;color:inherit}
+button{background:none;border:0;cursor:pointer;padding:8px 10px;font-weight:600;border-radius:4px}
+button:disabled{opacity:.4;cursor:default}
+button:enabled:hover{background:var(--pale)}
+:focus-visible{outline:3px solid #c24712;outline-offset:3px}
+a{color:var(--green);text-underline-offset:3px}
+.flex,header,.brand,.folio,.pager,.toolbar,.examples,.exports{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.flex,header,.folio,.pager,.toolbar{justify-content:space-between}
+header{padding:14px 28px;color:white;background:var(--deep);gap:8px}
+.brand{gap:10px;font-size:24px;font-weight:750;letter-spacing:-1.3px}
+header h1{font-size:16px;font-weight:500}
+header a{color:white;font-size:14px}
+header :focus-visible,.index :focus-visible{outline-color:var(--marker)}
+main{display:grid;grid-template-columns:172px minmax(0,1fr) clamp(340px,31vw,465px);grid-template-areas:"index desk search";min-height:calc(100vh - 64px)}
+.search{grid-area:search;background:white;padding:clamp(18px,2vw,32px);border-left:1px solid var(--line);min-width:0}
+.search h2{font-size:22px;letter-spacing:-.6px;margin-bottom:12px}
+.question{border:1px solid #7a948f;padding:11px;border-radius:6px}
+.question:focus-within{outline:2px solid var(--green);outline-offset:1px}
+textarea{display:block;background:white;font-size:16px;padding:0;resize:vertical;min-height:72px;border:0;width:100%;line-height:1.45}
+textarea:focus-visible{outline:none}
+.question .flex{gap:5px;margin-top:6px}
+#ask{background:var(--green);color:white;padding:8px 15px}
+#ask:hover{background:var(--deep)}
+.small,.examples button,.exports button,details{font-size:13px;color:var(--muted)}
+.examples{gap:3px 10px;margin:10px 0 20px}
+.examples button,.exports button,#return{padding:4px 0;color:var(--green);text-decoration:underline;text-underline-offset:.23em}
+.examples button[aria-pressed=true]{text-decoration-thickness:2px;color:var(--ink)}
+.label,.folio,.cite span,.page-index,.ruler{font:600 12px/1.5 var(--mono);letter-spacing:.04em;text-transform:uppercase}
+#status{padding:14px 0 10px;border-top:1px solid var(--line);font-weight:700}
+.cite{display:block;width:100%;text-align:left;border-radius:0;border-left:3px solid var(--line);padding:10px 12px;margin-bottom:10px;font-weight:400;font-size:14px;overflow-wrap:anywhere}
+.cite span{display:block;color:var(--green);margin-bottom:5px}
+.cite[aria-pressed=true]{background:#fff6cd;border-color:#9b6400}
+.cite[aria-pressed=true] span{color:#704100}
+.refusal{padding:10px 14px;background:#fff1df;border-left:3px solid #af5417}
+.exports{padding:9px 0;gap:10px}
+details{padding-top:12px;margin-top:8px;border-top:1px solid var(--line)}
+summary{cursor:pointer;font-weight:600}
+details p{margin:8px 0}
+.index{grid-area:index;background:#173331;color:white;padding:24px 12px;display:flex;flex-direction:column;gap:10px}
+.index h2{margin:0 8px 8px;color:#acc6c0}
+.index button{text-align:left;color:inherit;padding:10px;display:flex;align-items:center;gap:9px;font-size:13px;line-height:1.28}
+.index button:hover{background:#2d5350}
+.index button[aria-current=page]{background:#305752;color:var(--lime)}
+.page-index{display:block;font-weight:400;opacity:.85;margin-bottom:4px}
+.thumb{flex:none;display:grid;align-content:start;gap:3px;background:#fffefb;padding:9px 5px;width:39px;height:54px;border-radius:1px;box-shadow:2px 2px #69847f}
+.thumb i{display:block;height:2px;background:#a6b6b3}
+.thumb i.hit{background:#e1a100;height:3px}
+.desk{grid-area:desk;min-width:0;padding:14px clamp(16px,2.7vw,48px) 30px}
+.desk>*{max-width:760px;margin-inline:auto}
+.toolbar,.pager{min-height:48px;font-size:14px;gap:6px}
+.toolbar{margin-bottom:10px}
+.toolbar button[aria-pressed=true]{background:var(--deep);color:white}
+.pager{margin-top:14px}
+.paper{position:relative;background:#fffefa;border:1px solid #d6dfdb;box-shadow:0 4px 0 -1px white,0 5px 0 #c6d0cb,0 12px 30px #29474310;padding:clamp(20px,3.4vw,58px);display:flex;flex-direction:column;min-height:575px;scroll-margin:12px}
+.folio{border-top:3px solid var(--deep);padding-top:11px;color:var(--green)}
+.paper h2{font:normal clamp(32px,3.4vw,52px)/1.1 Georgia,serif;letter-spacing:-.05em;margin:28px 0 20px}
+#doc{font:19px/1.7 Georgia,serif;overflow-wrap:anywhere}
+#doc.large{font-size:23px}
+#doc p,table,#rawText{margin-bottom:1em}
+mark,.selected>*{background:var(--marker);color:var(--ink)}
+mark{padding:.1em 0}
+#rawText{white-space:pre-wrap;font:normal .84em/1.7 var(--mono)}
+table{width:100%;border-collapse:collapse;font:normal .77em/1.45 system-ui,sans-serif}
+th,td{padding:10px 6px;border-bottom:1px solid var(--line);text-align:left}
+th{background:var(--pale)}
+.ruler{margin-top:auto;padding-top:26px;color:var(--muted);text-transform:none}
+.track{height:6px;background:#dce6e2;position:relative;margin-bottom:9px}
+.track span{position:absolute;height:100%;background:var(--green)}
+#return{font:600 13px system-ui,sans-serif;letter-spacing:normal}
+@media(max-width:1120px){
+  main{grid-template-columns:104px minmax(0,1fr) 330px}
+  .index{padding:20px 8px}
+  .index button{flex-direction:column;text-align:center;padding-inline:4px}
+  .index h2{text-align:center}
+  .thumb{height:48px;padding-top:6px}
+  .paper{padding:24px}
+}
+@media(max-width:900px){
+  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"search" "index" "desk"}
+  .search{padding:20px max(4%,calc((100% - 700px)/2));border:0}
+  header{padding:12px 4%}
+  header h1{width:100%;order:3;font-size:14px}
+  .index{display:grid;grid-template-columns:repeat(4,1fr);padding:6px 3%;gap:5px}
+  .index button{padding:8px 2px;min-width:0;font-size:12px}
+  .index h2,.thumb{display:none}
+  .desk{padding:10px 3% 26px}
+  .paper{min-height:0}
+  .pager{position:sticky;bottom:0;background:#e6edea}
+  .cite{margin-bottom:7px}
+  #doc{font-size:18px}
+}
+@media(max-width:460px){
+  .toolbar{font-size:13px}
+  .toolbar button,.pager button{padding:9px 6px}
+  .paper{padding:18px}
+  .folio,.ruler{font-size:11px}
+  th,td{padding:8px 3px}
+  #doc.large table{font-size:14px}
+  .index button{font-size:11px}
+}
+@media(forced-colors:active){
+  mark,.selected>*{outline:1px solid Highlight}
+  [aria-pressed=true],[aria-current=page]{border:2px solid Highlight}
+}
 </style>
 </head>
 <body>
 <header>
-  <div class="wrap">
-    <span class="eyebrow">Live demo</span>
-    <h1>doc<span class="grad">cite</span></h1>
-    <p>Chat with long documents where every claim traces to a page and a character span. When the evidence is weak, doccite refuses instead of guessing.</p>
-    <p>Live demo on the bundled sample document. Pick a question or type your own.</p>
-    <div class="badges"><span class="badge">Page and span citations</span><span class="badge">Calibrated refusal</span><span class="badge">Citation audit export</span><span class="badge">Rust, zero crates</span></div>
+  <div class="brand">
+    <svg width="31" height="32" viewBox="0 0 31 32" fill="none" aria-hidden="true">
+      <path d="M2 2h18l7 7v21H2z" stroke="white" stroke-width="2"/><path d="M19 2v8h8M7 22h15" stroke="white" stroke-width="2"/><path d="M7 16h24" stroke="#d3f265" stroke-width="5"/>
+    </svg>
+    doccite
   </div>
+  <h1>Facility Operations Handbook</h1>
+  <a href="https://github.com/mekala27-45/doccite">Rust source ↗</a>
 </header>
-<main class="wrap">
-  <div class="grid">
-    <section class="card">
-      <h2>Ask the document</h2>
-      <div class="presets" id="presets"></div>
-      <div class="askrow">
-        <input type="text" id="question" placeholder="Type a question about the handbook" aria-label="Question">
-        <button class="primary" id="ask">Ask</button>
+<main>
+  <aside class="search" aria-labelledby="askTitle">
+    <h2 id="askTitle"><label for="question">Ask the handbook</label></h2>
+    <noscript>This reader needs JavaScript to search the bundled sample.</noscript>
+    <form id="form" class="question">
+      <textarea id="question" rows="3" maxlength="500" placeholder="What is the humidity range?"></textarea>
+      <div class="flex"><span class="small">4 pages · Local search</span><button id="ask">Ask ↵</button></div>
+    </form>
+    <div class="examples" id="presets" role="group" aria-label="Example questions"></div>
+    <p id="status" role="status"></p>
+    <div id="answer"></div>
+    <p id="scores" class="small"></p>
+    <div class="exports" id="exports" hidden>
+      <span class="small">Download audit</span>
+      <button id="json">JSON ↓</button><button id="csv">CSV ↓</button>
+    </div>
+    <details>
+      <summary>How are passages checked?</summary>
+      <p>This browser demo ranks the bundled handbook in JavaScript using BM25. It needs 65% term coverage, a top score of at least 1.00 and at least 30% support in one sentence or table row.</p>
+      <p>Confidence averages coverage and best passage support. It measures overlap with your words. Select a citation to check its meaning in context.</p>
+      <p>Character offsets start at zero and exclude the ending position. Each quote must match that slice of the page. Use Raw text to inspect original spacing.</p>
+      <a href="https://github.com/mekala27-45/doccite/blob/main/examples/sample_document.txt">Open the sample text ↗</a>
+    </details>
+  </aside>
+  <nav class="index" id="index" aria-label="Handbook pages"><h2 class="label">Pages</h2></nav>
+  <section class="desk" aria-label="Document reader">
+    <div class="toolbar">
+      <div role="group" aria-label="Page view">
+        <button id="reading" aria-pressed="true">Reader</button>
+        <button id="raw" aria-pressed="false">Raw text</button>
       </div>
-      <div class="answer" id="answer" aria-live="polite"></div>
-    </section>
-    <section class="card">
-      <h2>Sample document: facility operations handbook</h2>
+      <button id="size" aria-pressed="false" aria-label="Larger text">Aa +</button>
+    </div>
+    <article class="paper" id="paper" tabindex="0" aria-labelledby="section" aria-describedby="position">
+      <div class="folio"><span>North data hall</span><span id="folio"></span></div>
+      <h2 id="section"></h2>
       <div id="doc"></div>
-    </section>
-  </div>
-  <div class="stats">
-    <div class="stat"><b>1.000</b><span>recall at 3, 30 labeled questions</span></div>
-    <div class="stat"><b>1.000</b><span>citation precision, 43 citations checked</span></div>
-    <div class="stat"><b>1.000</b><span>refusal accuracy, calibrated threshold</span></div>
-  </div>
+      <div class="ruler">
+        <div class="track" aria-hidden="true"><span id="range"></span></div>
+        <div class="flex"><span id="position"></span><button id="return">Back to citation ↑</button></div>
+      </div>
+    </article>
+    <nav class="pager" aria-label="Turn pages">
+      <button id="prev">← Previous</button>
+      <span id="page" aria-live="polite"></span>
+      <button id="next">Next →</button>
+    </nav>
+  </section>
 </main>
-<footer class="wrap">
-  <p>Run it locally with <code>cargo run -- demo</code>. Source: <a href="https://github.com/mekala27-45/doccite">github.com/mekala27-45/doccite</a>. Rust, zero external crates, citation audit export to JSON and CSV.</p>
-</footer>
 <script>
 "use strict";
-var PAGES = [
-  { page: 1, blocks: [
-    "Facility Operations Handbook. This handbook covers cooling, power, and monitoring for the north data hall. Operators review the handbook each quarter and record changes in the operations log.",
-    "The chilled water supply temperature for the cooling coils is maintained at 7 degrees Celsius. Variable speed pumps circulate chilled water through the primary loop. A differential pressure sensor across the primary loop controls pump speed."
-  ]},
-  { page: 2, blocks: [
-    "Computer room air handler units supply air to the data halls at 18 degrees Celsius. Relative humidity in the data halls is maintained between 40 and 55 percent. Hot aisle containment panels separate exhaust air from supply air. Leak detection sensors under the raised floor trigger an alarm within 30 seconds of sensing water."
-  ]},
-  { page: 3, blocks: [
-    "The uninterruptible power supply batteries provide 12 minutes of runtime at full load. Diesel generators start automatically and accept the building load within 45 seconds. Generator fuel tanks hold enough diesel for 72 hours of continuous operation."
-  ]},
-  { page: 4, blocks: [
-    "The table lists warning and critical thresholds for hall conditions.",
-    "Metric | Warning | Critical\nSupply air temperature | 24 C | 27 C\nRelative humidity | 60 percent | 70 percent\nChilled water supply | 9 C | 11 C",
-    "Power usage effectiveness is measured monthly against a target of 1.35. Operators escalate to the duty manager when any critical threshold is crossed."
-  ]}
+// Exact page bodies from examples/sample_document.txt, excluding page markers.
+// Inline the small fixture to keep the reader usable without a network.
+const PAGES = [
+  "Facility Operations Handbook. This handbook covers cooling, power, and monitoring for the north data hall. Operators review the handbook each quarter and record changes in the operations log.\n\nThe chilled water supply temperature for the cooling coils is maintained at 7 degrees Celsius. Variable speed pumps circulate chilled water through the primary loop. A differential pressure sensor across the primary loop controls pump speed.",
+  "Computer room air handler units supply air to the data halls at 18 degrees Celsius. Relative humidity in the data halls is maintained between 40 and 55 percent. Hot aisle containment panels separate exhaust air from supply air. Leak detection sensors under the raised floor trigger an alarm within 30 seconds of sensing water.",
+  "The uninterruptible power supply batteries provide 12 minutes of runtime at full load. Diesel generators start automatically and accept the building load within 45 seconds. Generator fuel tanks hold enough diesel for 72 hours of continuous operation.",
+  "The table lists warning and critical thresholds for hall conditions.\n\nMetric | Warning | Critical\nSupply air temperature | 24 C | 27 C\nRelative humidity | 60 percent | 70 percent\nChilled water supply | 9 C | 11 C\n\nPower usage effectiveness is measured monthly against a target of 1.35. Operators escalate to the duty manager when any critical threshold is crossed."
 ];
-var PRESETS = [
+const PRESETS = [
   "What chilled water supply temperature is maintained for the cooling coils?",
   "How many minutes of runtime do the batteries provide at full load?",
   "What is the critical threshold for chilled water supply in the table?",
   "What is the cafeteria menu for Fridays in the office building?"
 ];
-var STOP = {what:1,is:1,the:1,for:1,in:1,of:1,do:1,does:1,how:1,many:1,much:1,a:1,an:1,to:1,on:1,at:1,are:1,when:1,which:1};
-function stem(w){ return w.replace(/(ing|ed|es|s)$/,""); }
-function terms(text){
-  var out = [], seen = {};
-  text.toLowerCase().replace(/[^a-z0-9 ]/g," ").split(/\s+/).forEach(function(w){
-    if (!w || STOP[w]) return;
-    var s = stem(w);
-    if (!seen[s]) { seen[s] = 1; out.push(s); }
-  });
-  return out;
+const TITLES = ["Cooling loop","Air & humidity","Backup power","Thresholds"];
+const STOP = new Set("a an and are as at be by do does for from how in into is it its of on or that the their then there these this to was what when where which who why will with within without".split(" "));
+function stem(word) {
+  if (word.length > 6 && word.endsWith("ing")) word = word.slice(0,-3);
+  else if (word.length > 5 && word.endsWith("ed")) word = word.slice(0,-2);
+  else if (word.length > 4 && word.endsWith("ies")) word = word.slice(0,-3) + "y";
+  else if (word.length > 3 && word.endsWith("s") && !word.endsWith("ss")) word = word.slice(0,-1);
+  return word.length > 4 && word.endsWith("e") ? word.slice(0,-1) : word;
 }
-function claims(){
-  var list = [];
-  PAGES.forEach(function(p){
-    var offset = 0;
-    p.blocks.forEach(function(block, bi){
-      if (bi > 0) offset += 2;
-      var lines = block.split("\n");
-      if (lines.length > 1) {
-        var lo = offset;
-        lines.forEach(function(line){
-          list.push({ text: line, page: p.page, start: lo, end: lo + line.length, table: true });
-          lo += line.length + 1;
-        });
-      } else {
-        var parts = block.match(/[^.]+\./g) || [block];
-        var so = offset;
-        parts.forEach(function(part){
-          var t = part.trim();
-          var at = block.indexOf(t, so - offset);
-          list.push({ text: t, page: p.page, start: offset + at, end: offset + at + t.length, table: false });
-          so = offset + at + t.length;
-        });
-      }
-      offset += block.length;
-    });
-  });
-  return list;
+function tokenize(text) {
+  return (text.toLowerCase().match(/\d+\.\d+|[\p{L}\p{N}]+/gu) || [])
+    .filter(term => !STOP.has(term)).map(stem);
 }
-var CLAIMS = claims();
-function score(question){
-  var q = terms(question);
-  var scored = CLAIMS.map(function(c){
-    var ct = terms(c.text);
-    var hit = q.filter(function(t){ return ct.indexOf(t) >= 0; }).length;
-    return { claim: c, hit: hit, ratio: q.length ? hit / q.length : 0 };
-  }).sort(function(a,b){ return b.hit - a.hit || a.claim.page - b.claim.page; });
-  var covered = {};
-  scored.slice(0, 6).forEach(function(s){
-    terms(s.claim.text).forEach(function(t){ if (q.indexOf(t) >= 0) covered[t] = 1; });
+
+// All seven sample blocks fit the Rust CLI's 700-character chunk budget.
+// A table counts as one chunk for BM25. Citations cover one row each.
+function indexPages(pages) {
+  const chunks = [];
+  pages.forEach((page,i) => {
+    let offset = 0;
+    for (const text of page.split("\n\n")) {
+      const table = text.includes("|");
+      const spans = table ? /[^\n]+/g : /\S.*?(?:[.!?](?=\s|$)|$)/g;
+      const id = "sample_document-p" + (i+1) + "-c" + chunks.length;
+      const claims = Array.from(text.matchAll(spans),m => {
+        const start = offset + m.index;
+        return {id,page:i+1,start,end:start+m[0].length,text:m[0]};
+      });
+      const terms = tokenize(text);
+      const freq = new Map();
+      for (const t of terms) freq.set(t,(freq.get(t) || 0)+1);
+      chunks.push({page:i+1,offset,text,table,claims,freq,length:terms.length});
+      offset += text.length + 2;
+    }
   });
-  var coverage = q.length ? Object.keys(covered).length / q.length : 0;
-  return { q: q, scored: scored, coverage: coverage };
+  return chunks;
 }
-function esc(s){ return s.replace(/&/g,"&amp;").replace(/</g,"&lt;"); }
-var highlight = null;
-function renderDoc(){
-  var html = "";
-  PAGES.forEach(function(p){
-    html += "<div class=\"page\" id=\"page-" + p.page + "\"><h3>Page " + p.page + "</h3>";
-    p.blocks.forEach(function(block){
-      var lines = block.split("\n");
-      if (lines.length > 1) {
-        html += "<table>";
-        lines.forEach(function(line, i){
-          var cells = line.split("|").map(function(c){ return c.trim(); });
-          var tag = i === 0 ? "th" : "td";
-          var row = "<tr>" + cells.map(function(c){ return "<" + tag + ">" + esc(c) + "</" + tag + ">"; }).join("") + "</tr>";
-          if (highlight && highlight.page === p.page && highlight.text === line) {
-            row = row.replace("<tr>", "<tr style=\"background:#fff3c4\">");
-          }
-          html += row;
-        });
-        html += "</table>";
-      } else {
-        var text = esc(block);
-        if (highlight && highlight.page === p.page && block.indexOf(highlight.text) >= 0) {
-          text = text.replace(esc(highlight.text), "<mark>" + esc(highlight.text) + "</mark>");
-        }
-        html += "<p>" + text + "</p>";
-      }
-    });
-    html += "</div>";
+const CHUNKS = indexPages(PAGES);
+const average = CHUNKS.reduce((n,c) => n+c.length,0)/CHUNKS.length;
+function idf(term) {
+  const n = CHUNKS.filter(c => c.freq.has(term)).length;
+  return Math.log(1 + (CHUNKS.length - n + 0.5)/(n + 0.5));
+}
+function bm25(terms,chunk) {
+  const norm = 0.25 + 0.75 * chunk.length/average;
+  return terms.reduce((score,t) => {
+    const f = chunk.freq.get(t) || 0;
+    return score + idf(t)*f*2.5/(f + 1.5*norm);
+  },0);
+}
+function verify(c) {
+  const page = PAGES[c.page-1];
+  return Boolean(page && c.start >= 0 && c.end <= page.length && c.start < c.end &&
+    page.slice(c.start,c.end) === c.text);
+}
+function pct(value) { return Math.round(value*100) + "%"; }
+function answer(question) {
+  const terms = tokenize(question);
+  const query = [...new Set(terms)];
+  const hits = CHUNKS.map(chunk => ({chunk,score:bm25(terms,chunk)}))
+    .filter(h => h.score > 0).sort((a,b) => b.score-a.score).slice(0,5);
+  const matches = query.filter(t => hits.some(h => h.chunk.freq.has(t)));
+  const coverage = query.length ? matches.length/query.length : 0;
+  const top = hits[0]?.score || 0;
+  const result = {question,coverage,top,claims:[],confidence:0};
+  const decline = refusal => ({...result,refusal});
+  if (!terms.length) return decline("Enter a topic, such as battery runtime.");
+  if (!hits.length) return decline("No handbook passage matched your search terms.");
+  if (coverage < 0.65) return decline("Only " + pct(coverage) + " of your terms appear in the retrieved passages. The minimum is 65%.");
+  if (top < 1) return decline("The best passage scored " + top.toFixed(2) + " on BM25. The minimum is 1.00.");
+  const candidates = hits.flatMap(h => h.chunk.claims).map(c => {
+    const present = new Set(tokenize(c.text));
+    const shared = query.filter(t => present.has(t));
+    const weight = shared.reduce((n,t) => n+idf(t),0);
+    return {...c,support:shared.length/query.length,weight};
   });
-  document.getElementById("doc").innerHTML = html;
+  const order = (a,b) => a.page-b.page || a.start-b.start;
+  const claims = candidates.filter(c => c.support >= 0.2 && verify(c))
+    .sort((a,b) => b.weight-a.weight || order(a,b)).slice(0,3).sort(order);
+  const support = Math.max(0,...claims.map(c => c.support));
+  if (support < 0.3) return decline("The strongest verified passage covers " + pct(support) + " of your terms. The minimum is 30%.");
+  return {...result,claims,support,confidence:(coverage+support)/2};
 }
-function ask(question){
-  var r = score(question);
-  var box = document.getElementById("answer");
-  highlight = null;
-  if (r.coverage < 0.65 || !r.scored.length || r.scored[0].hit === 0) {
-    var pct = Math.round(r.coverage * 100);
-    box.innerHTML = "<div class=\"refused\"><strong>Refused.</strong> Only " + pct +
-      "% of the question terms appear in the retrieved evidence, below the 65% coverage threshold. " +
-      "The document likely does not cover this topic, so doccite declines rather than guessing.</div>" +
-      "<p class=\"meta\">Coverage " + pct + "% against a 65% threshold calibrated by the evaluation sweep.</p>";
-    renderDoc();
-    return;
+
+function audit(result) {
+  const citations = result.claims.map(c => ({
+    question:result.question,claim_text:c.text,chunk_id:c.id,page_number:c.page,
+    start_char:c.start,end_char:c.end,quoted_text:c.text,found_text:PAGES[c.page-1].slice(c.start,c.end),
+    status:verify(c) ? "verified" : "mismatch",score:Number(c.weight.toFixed(4))
+  }));
+  const verified = citations.filter(c => c.status === "verified").length;
+  const count = citations.length;
+  return {
+    question:result.question,refused:Boolean(result.refusal),refusal_reason:result.refusal || "",
+    answer_text:result.claims.map(c => c.text + " [p. " + c.page + ", chars " + c.start + "-" + c.end + "]").join(" "),
+    summary:{total_citations:count,verified,mismatched:count-verified,missing_page:0,citation_precision:count ? verified/count : 0},
+    citations
+  };
+}
+function csv(records) {
+  // Prefix possible spreadsheet formulas, including typed questions.
+  function field(value) {
+    const s = String(value).replace(/^(?=\s*[=+\-@])/,"'");
+    return '"' + s.replaceAll('"','""') + '"';
   }
-  var picked = r.scored.filter(function(s){ return s.hit >= Math.max(2, r.scored[0].hit - 1); }).slice(0, 3);
-  var html = "<p class=\"meta\" style=\"margin-top:0\">Answer, every claim cited to an exact span. Select a citation to see the source text.</p>";
-  picked.forEach(function(s, i){
-    var c = s.claim;
-    html += "<p class=\"claim\">" + esc(c.text) +
-      " <span class=\"cite\" data-i=\"" + i + "\" title=\"Show source span\">p. " + c.page +
-      ", chars " + c.start + "-" + c.end + "</span></p>";
-  });
-  var conf = Math.min(1, 0.55 + r.coverage * 0.45).toFixed(2);
-  html += "<p class=\"meta\">Confidence " + conf + " (term coverage " + Math.round(r.coverage * 100) + "%). " +
-    "Each quoted span is verified character for character against the page text before it is shown.</p>";
-  box.innerHTML = html;
-  box.querySelectorAll(".cite").forEach(function(el){
-    el.addEventListener("click", function(){
-      highlight = picked[Number(el.getAttribute("data-i"))].claim;
-      renderDoc();
-      var target = document.getElementById("page-" + highlight.page);
-      if (target) target.scrollIntoView({ behavior: "smooth", block: "center" });
-    });
-  });
-  renderDoc();
+  const columns = Object.keys(records[0]);
+  return [columns.join(","),...records.map(r => columns.map(k => field(r[k])).join(","))].join("\r\n") + "\r\n";
 }
-var presets = document.getElementById("presets");
-PRESETS.forEach(function(q){
-  var b = document.createElement("button");
-  b.textContent = q.length > 52 ? q.slice(0, 52) + "..." : q;
-  b.title = q;
-  b.addEventListener("click", function(){
-    document.getElementById("question").value = q;
-    ask(q);
+
+function preferred(result,page) {
+  const choices = result.claims.filter(c => !page || page === c.page);
+  const wantsTable = /\b(table|critical|thresholds?|warning)\b/i.test(result.question);
+  const score = c => c.weight + (wantsTable && c.text.includes("|") && /\d/.test(c.text) ? 100 : 0);
+  return choices.sort((a,b) => score(b)-score(a))[0];
+}
+function start() {
+  const $ = id => document.getElementById(id);
+  const el = (tag,text = "",cls) => {
+    const node = document.createElement(tag);
+    node.textContent = text;
+    if (cls) node.className = cls;
+    return node;
+  };
+  let result,active,page = 1,raw = false;
+  const tabs = TITLES.map((title,i) => {
+    const button = el("button");
+    const thumb = el("span","","thumb");
+    thumb.setAttribute("aria-hidden","true");
+    const label = el("span");
+    label.append(el("span","P. 0" + (i+1),"page-index"),title);
+    button.append(thumb,label);
+    button.addEventListener("click",() => openPage(i+1));
+    $("index").append(button);
+    return button;
   });
-  presets.appendChild(b);
-});
-document.getElementById("ask").addEventListener("click", function(){
-  var q = document.getElementById("question").value.trim();
-  if (q) ask(q);
-});
-document.getElementById("question").addEventListener("keydown", function(e){
-  if (e.key === "Enter") document.getElementById("ask").click();
-});
-renderDoc();
-document.getElementById("question").value = PRESETS[0];
-ask(PRESETS[0]);
+
+  function mark(node,text,offset) {
+    if (!active || active.start < offset || active.end > offset+text.length) {
+      node.textContent = text;
+      return;
+    }
+    const start = active.start-offset, end = active.end-offset;
+    node.append(text.slice(0,start),el("mark",text.slice(start,end)),text.slice(end));
+  }
+  function renderSource() {
+    const source = PAGES[page-1];
+    const doc = $("doc");
+    doc.replaceChildren();
+    if (raw) {
+      const pre = el("pre");
+      pre.id = "rawText";
+      mark(pre,source,0);
+      doc.append(pre);
+    } else for (const chunk of CHUNKS.filter(c => c.page === page)) {
+      if (chunk.table) {
+        const table = el("table");
+        table.setAttribute("aria-label","Warning and critical thresholds");
+        chunk.claims.forEach((row,i) => {
+          const tr = el("tr");
+          if (row.start === active?.start) tr.className = "selected";
+          for (const value of row.text.split("|")) tr.append(el(i ? "td" : "th",value.trim()));
+          table.append(tr);
+        });
+        doc.append(table);
+      } else {
+        const p = el("p");
+        mark(p,chunk.text,chunk.offset);
+        doc.append(p);
+      }
+    }
+    $("reading").setAttribute("aria-pressed",String(!raw));
+    $("raw").setAttribute("aria-pressed",String(raw));
+    $("section").textContent = TITLES[page-1];
+    $("folio").textContent = "Page 0" + page;
+    $("page").textContent = page + " / " + PAGES.length;
+    $("position").textContent = active ? "Chars " + active.start + "–" + active.end + " of " + source.length : source.length + " characters";
+    $("range").style.left = active ? active.start/source.length*100 + "%" : "0";
+    $("range").style.width = active ? (active.end-active.start)/source.length*100 + "%" : "0";
+    $("prev").disabled = page === 1;
+    $("next").disabled = page === PAGES.length;
+    $("return").hidden = !active;
+    tabs.forEach((button,i) => {
+      if (page === i+1) button.setAttribute("aria-current","page");
+      else button.removeAttribute("aria-current");
+      const thumb = button.firstElementChild;
+      thumb.replaceChildren();
+      const text = PAGES[i], width = Math.ceil(text.length/7);
+      for (let p=0;p<text.length;p+=width) {
+        const hit = result?.claims.some(c => c.page === i+1 && c.start < p+width && c.end > p);
+        const line = el("i","",hit ? "hit" : "");
+        line.style.width = text.slice(p,p+width).replace(/\s/g,"").length/width*100 + "%";
+        thumb.append(line);
+      }
+    });
+    Array.from($("answer").children).forEach((button,i) => {
+      if (button.tagName === "BUTTON") button.setAttribute("aria-pressed",String(result.claims[i] === active));
+    });
+  }
+
+  function openPage(n,claim) {
+    if (n < 1 || n > PAGES.length) return;
+    page = n;
+    active = claim || (result && preferred(result,n));
+    renderSource();
+    $("paper").focus({preventScroll:true});
+    $("paper").scrollIntoView({block:"nearest"});
+    $("doc").querySelector("mark,.selected")?.scrollIntoView({block:"nearest"});
+  }
+  function run(question) {
+    $("question").value = question;
+    result = answer(question);
+    active = preferred(result);
+    if (active) page = active.page;
+    $("answer").replaceChildren();
+    $("exports").hidden = !active;
+    const count = result.claims.length;
+    $("status").textContent = result.refusal ? "Insufficient evidence" :
+      count + (count === 1 ? " verified citation" : " verified citations") + " · Select to inspect";
+    if (result.refusal) $("answer").append(el("p",result.refusal,"refusal"));
+    result.claims.forEach(c => {
+      const b = el("button","","cite");
+      b.append(el("span","P. 0" + c.page + " · Chars " + c.start + "–" + c.end + " ↗"),c.text);
+      b.addEventListener("click",() => openPage(c.page,c));
+      $("answer").append(b);
+    });
+    $("scores").textContent = "Coverage " + pct(result.coverage) + " · BM25 " + result.top.toFixed(2) +
+      (result.refusal ? "" : " · Confidence " + result.confidence.toFixed(2));
+    Array.from($("presets").children).forEach((b,i) => b.setAttribute("aria-pressed",String(PRESETS[i] === question)));
+    renderSource();
+  }
+  ["Cooling coils","Battery life","Critical limits","Off-topic"].forEach((label,i) => {
+    const b = el("button",label);
+    b.title = PRESETS[i];
+    b.addEventListener("click",() => run(PRESETS[i]));
+    $("presets").append(b);
+  });
+  $("form").addEventListener("submit",e => { e.preventDefault(); run($("question").value.trim()); });
+  $("question").addEventListener("keydown",e => {
+    if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); $("form").requestSubmit(); }
+  });
+  $("question").addEventListener("input",() => {
+    result = active = null;
+    $("answer").replaceChildren();
+    $("scores").textContent = "";
+    $("status").textContent = "Press Enter to search the handbook.";
+    $("exports").hidden = true;
+    for (const b of $("presets").children) b.setAttribute("aria-pressed","false");
+    renderSource();
+  });
+  $("prev").addEventListener("click",() => openPage(page-1));
+  $("next").addEventListener("click",() => openPage(page+1));
+  function turn(e) {
+    if (e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+    if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+      e.preventDefault();
+      openPage(page + (e.key === "ArrowLeft" ? -1 : 1));
+    }
+  }
+  $("index").addEventListener("keydown",turn);
+  $("paper").addEventListener("keydown",turn);
+  $("return").addEventListener("click",() => $("answer").querySelector('[aria-pressed="true"]')?.focus());
+  $("reading").addEventListener("click",() => { raw = false; renderSource(); });
+  $("raw").addEventListener("click",() => { raw = true; renderSource(); });
+  $("size").addEventListener("click",() => {
+    const large = $("doc").classList.toggle("large");
+    $("size").setAttribute("aria-pressed",String(large));
+    $("size").textContent = large ? "Aa −" : "Aa +";
+  });
+  for (const format of ["json","csv"]) $(format).addEventListener("click",() => {
+    if (!result?.claims.length) return;
+    const data = audit(result);
+    const json = format === "json";
+    const blob = new Blob([json ? JSON.stringify(data,null,2) : csv(data.citations)],
+      {type:json ? "application/json" : "text/csv;charset=utf-8"});
+    const a = el("a");
+    a.download = "doccite-audit." + format;
+    a.href = URL.createObjectURL(blob);
+    a.click();
+    setTimeout(() => URL.revokeObjectURL(a.href),1000);
+  });
+  run(PRESETS[0]);
+}
+if (typeof document !== "undefined") start();
 </script>
 </body>
 </html>
