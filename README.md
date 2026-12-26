@@ -6,6 +6,12 @@ of guessing.
 
 Live demo: https://mekala27-45.github.io/doccite/
 
+## Follow a search term
+
+In the browser reader, select a term with a page number to open its verified passage. A term can match a retrieved passage without appearing in a cited sentence. An unmatched term refers to the top retrieved passages, not necessarily the entire document. A matching word does not establish that a claim answers the question.
+
+The browser can export a JSON audit for refused questions, including the typed question, refusal reason and term status. CSV remains limited to returned citations. These controls do not change the Rust CLI. Run `node --test web-tests/evidence.test.mjs` to check the browser logic.
+
 ## Problem
 
 Analysts and engineers ask questions of long documents: operations

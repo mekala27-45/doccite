@@ -115,6 +115,16 @@ th{background:var(--pale)}
   mark,.selected>*{outline:1px solid Highlight}
   [aria-pressed=true],[aria-current=page]{border:2px solid Highlight}
 }
+.evidence{padding:14px 0;border-top:1px dashed var(--line);margin-top:12px}
+.evidence h3{margin:0 0 6px;font-size:15px}
+.evidence p{margin:6px 0 10px;line-height:1.5}
+#terms{display:flex;gap:6px;flex-wrap:wrap}
+#terms>*{font:600 12px/1.4 var(--mono);border:1px solid var(--line);border-radius:6px;padding:7px 9px;max-width:100%;overflow-wrap:anywhere}
+#terms button{background:var(--pale);color:var(--deep);min-height:44px}
+#terms button:hover{background:var(--lime)}
+#terms .absent{background:#fff1df;color:#813c07;border-color:#edcda7}
+#terms .retrieved{color:var(--muted);border-style:dashed}
+#decline{color:var(--deep);text-decoration:underline;text-underline-offset:3px;min-height:44px}
 </style>
 </head>
 <body>
@@ -140,6 +150,12 @@ th{background:var(--pale)}
     <p id="status" role="status"></p>
     <div id="answer"></div>
     <p id="scores" class="small"></p>
+    <section class="evidence" id="evidence" hidden aria-labelledby="terms-title">
+      <h3 id="terms-title">Which words have evidence?</h3>
+      <p class="small">Select a page number to see a verified quote. Passage only means the term matched a retrieved passage outside the returned quotes. Common words are omitted.</p>
+      <div id="terms"></div>
+    </section>
+    <button id="decline" hidden>Download refusal audit ↓</button>
     <div class="exports" id="exports" hidden>
       <span class="small">Download audit</span>
       <button id="json">JSON ↓</button><button id="csv">CSV ↓</button>
@@ -257,7 +273,7 @@ function answer(question) {
   const matches = query.filter(t => hits.some(h => h.chunk.freq.has(t)));
   const coverage = query.length ? matches.length/query.length : 0;
   const top = hits[0]?.score || 0;
-  const result = {question,coverage,top,claims:[],confidence:0};
+  const result = {question,coverage,top,claims:[],confidence:0,matches};
   const decline = refusal => ({...result,refusal});
   if (!terms.length) return decline("Enter a topic, such as battery runtime.");
   if (!hits.length) return decline("No handbook passage matched your search terms.");
@@ -277,6 +293,21 @@ function answer(question) {
   return {...result,claims,support,confidence:(coverage+support)/2};
 }
 
+function termEvidence(result) {
+  const terms = result.question.toLowerCase().match(/\d+\.\d+|[\p{L}\p{N}]+/gu) || [];
+  const seen = new Set();
+  const rows = [];
+  for (const term of terms) {
+    const key = tokenize(term)[0];
+    if (!key || seen.has(key)) continue;
+    seen.add(key);
+    const claim = result.claims.find(c => verify(c) && tokenize(c.text).includes(key));
+    const state = claim ? "quoted" : result.matches.includes(key) ? "retrieved" : "absent";
+    rows.push({term,state,claim});
+  }
+  return rows;
+}
+
 function audit(result) {
   const citations = result.claims.map(c => ({
     question:result.question,claim_text:c.text,chunk_id:c.id,page_number:c.page,
@@ -286,6 +317,7 @@ function audit(result) {
   const verified = citations.filter(c => c.status === "verified").length;
   const count = citations.length;
   return {
+    evidence:termEvidence(result).map(({term,state,claim})=>({term,state,page:claim?.page ?? null})),
     question:result.question,refused:Boolean(result.refusal),refusal_reason:result.refusal || "",
     answer_text:result.claims.map(c => c.text + " [p. " + c.page + ", chars " + c.start + "-" + c.end + "]").join(" "),
     summary:{total_citations:count,verified,mismatched:count-verified,missing_page:0,citation_precision:count ? verified/count : 0},
@@ -408,6 +440,15 @@ function start() {
     if (active) page = active.page;
     $("answer").replaceChildren();
     $("exports").hidden = !active;
+    $("decline").hidden = !result.refusal || !question.trim();
+    const entries = termEvidence(result);
+    $("evidence").hidden = !entries.length;
+    $("terms").replaceChildren(...entries.map(({term,state,claim}) => {
+      if (!claim) return el("span",term+(state==="absent"?" · Not found":" · Passage only"),state);
+      const chip = el("button",term+" · p. "+claim.page+" ↗");
+      chip.onclick = () => openPage(claim.page,claim);
+      return chip;
+    }));
     const count = result.claims.length;
     $("status").textContent = result.refusal ? "Insufficient evidence" :
       count + (count === 1 ? " verified citation" : " verified citations") + " · Select to inspect";
@@ -435,6 +476,8 @@ function start() {
   });
   $("question").addEventListener("input",() => {
     result = active = null;
+    $("evidence").hidden = $("decline").hidden = true;
+    $("terms").replaceChildren();
     $("answer").replaceChildren();
     $("scores").textContent = "";
     $("status").textContent = "Press Enter to search the handbook.";
@@ -461,10 +504,10 @@ function start() {
     $("size").setAttribute("aria-pressed",String(large));
     $("size").textContent = large ? "Aa −" : "Aa +";
   });
-  for (const format of ["json","csv"]) $(format).addEventListener("click",() => {
-    if (!result?.claims.length) return;
+  for (const format of ["json","csv","decline"]) $(format).addEventListener("click",() => {
+    if (!result || (!result.claims.length && format!=="decline")) return;
     const data = audit(result);
-    const json = format === "json";
+    const json = format !== "csv";
     const blob = new Blob([json ? JSON.stringify(data,null,2) : csv(data.citations)],
       {type:json ? "application/json" : "text/csv;charset=utf-8"});
     const a = el("a");
